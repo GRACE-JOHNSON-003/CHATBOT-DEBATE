@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debate Bot</title>
+    <style>
+        body {
+            background: #f5f6fa;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+        .center-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .chat-card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+            padding: 38px 32px;
+            min-width: 400px;
+            max-width: 500px;
+            width: 90%;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        label, select, input {
+            font-size: 1rem;
+            margin-right: 6px;
+        }
+        .row {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+        #chatbox {
+            background: #f1f1f7;
+            border-radius: 8px;
+            border: 1px solid #e0e0ea;
+            min-height: 200px;
+            max-height: 280px;
+            padding: 14px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            max-width: 85%;
+            word-break: break-word;
+        }
+        .user-message {
+            background: #eaf6ff;
+            align-self: flex-end;
+        }
+        .bot-message {
+            background: #ffe5e5;
+            align-self: flex-start;
+        }
+        #user_input {
+            width: 310px;
+            padding: 7px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        button {
+            background: #007bfc;
+            color: #fff;
+            border: none;
+            padding: 7px 20px;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #005dcb;
+        }
+    </style>
+</head>
+<body>
+    <div class="center-container">
+      <div class="chat-card">
+        <h1>Debate Bot Chat</h1>
+        <div class="row">
+            <label>Topic:</label>
+            <input type="text" id="topic" value="Social media effects" />
+        </div>
+        <div class="row">
+            <label>Bot stance:</label>
+            <select id="bot_stance">
+                <option value="For">For</option>
+                <option value="Against">Against</option>
+            </select>
+            <label>Your stance:</label>
+            <select id="user_stance">
+                <option value="Against">Against</option>
+                <option value="For">For</option>
+            </select>
+        </div>
+        <div id="chatbox"></div>
+        <div style="margin-top:10px;">
+            <input type="text" id="user_input" placeholder="Type your argument..." />
+            <button onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+    <script>
+        async function sendMessage() {
+            const userInput = document.getElementById('user_input').value;
+            const topic = document.getElementById('topic').value;
+            const bot_stance = document.getElementById('bot_stance').value;
+            const user_stance = document.getElementById('user_stance').value;
+
+            if(!userInput.trim()) {
+                alert('Please enter your argument.');
+                return;
+            }
+
+            addMessage('You', userInput, 'user-message');
+            document.getElementById('user_input').value = '';
+
+            const response = await fetch('/debate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({user_input: userInput, topic: topic, bot_stance: bot_stance, user_stance: user_stance})
+            });
+            const data = await response.json();
+            addMessage('Bot', data.bot_response, 'bot-message');
+        }
+
+        function addMessage(sender, message, cls) {
+            const chatbox = document.getElementById('chatbox');
+            const msg = document.createElement('div');
+            msg.className = "chat-message " + cls;
+            msg.innerHTML = `<b>${sender}:</b> ` + message;
+            chatbox.appendChild(msg);
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+    </script>
+</body>
+  </html>
